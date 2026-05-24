@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Book a Ticket</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h2>Book a Flight</h2>
+
+  <form onsubmit="searchFlights(event)">
+    <input type="text" id="source" placeholder="Source City" required /><br />
+    <input type="text" id="destination" placeholder="Destination City" required /><br />
+    <input type="date" id="date" required /><br />
+    <button type="submit">Search Flights</button>
+  </form>
+
+  <h3>Available Flights:</h3>
+  <div id="flights"></div>
+
+  <br /><button onclick="goBack()">Back</button>
+
+  <script>
+    const username = localStorage.getItem("username");
+    if (!username || localStorage.getItem("role") !== "customer") {
+      alert("Unauthorized access");
+      location.href = "index.html";
+    }
+
+    async function searchFlights(e) {
+      e.preventDefault();
+      const source = document.getElementById("source").value;
+      const destination = document.getElementById("destination").value;
+      const date = document.getElementById("date").value;
+
+      const res = await fetch(`http://localhost:3000/api/flights?source=${source}&destination=${destination}&date=${date}`);
+      const data = await res.json();
+
+      const flightsDiv = document.getElementById("flights");
+      flightsDiv.innerHTML = "";
+
+      if (data.length === 0) {
+        flightsDiv.innerHTML = "No flights available.";
+        return;
+      }
+
+      data.forEach(flight => {
+        const div = document.createElement("div");
+        div.innerHTML = `
+          <p><strong>${flight.source_city} ➡ ${flight.dest_city}</strong> (${flight.flight_date})<br />
+          Distance: ${flight.distance_km} km, Duration: ${flight.duration_hrs} hrs<br />
+          Seats Left: ${flight.seats_available}, Price: ₹${flight.price}<br />
+          Status: ${flight.status}<br />
+          <button onclick="bookFlight(${flight.flight_id})">Book This Flight</button></p>
+          <hr />
+        `;
+        flightsDiv.appendChild(div);
+      });
+    }
+
+    async function bookFlight(flightId) {
+      const res = await fetch("http://localhost:3000/api/book", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, flight_id: flightId }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert("Flight booked successfully!");
+        window.location.href = "bookings.html";
+      } else {
+        alert("Failed to book flight.");
+      }
+    }
+
+    function goBack() {
+      window.location.href = "customer.html";
+    }
+  </script>
+</body>
+</html>

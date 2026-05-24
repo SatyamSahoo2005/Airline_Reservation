@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>My Bookings</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h2>Your Booked Flights</h2>
+  <div id="bookingList"></div>
+  <br />
+  <button onclick="goBack()">Back</button>
+
+  <script>
+    const username = localStorage.getItem("username");
+    const role = localStorage.getItem("role");
+
+    if (!username || role !== "customer") {
+      alert("Unauthorized access");
+      window.location.href = "index.html";
+    }
+
+    async function loadBookings() {
+      const res = await fetch(`http://localhost:3000/api/bookings/${username}`);
+      const bookings = await res.json();
+      const div = document.getElementById("bookingList");
+
+      if (bookings.length === 0) {
+        div.innerHTML = "No bookings found.";
+        return;
+      }
+
+      bookings.forEach(b => {
+        const bookingDiv = document.createElement("div");
+        bookingDiv.innerHTML = `
+          <p>
+            <strong>${b.source_city} ➡ ${b.dest_city}</strong><br />
+            Date: ${b.flight_date}, Distance: ${b.distance_km} km, Duration: ${b.duration_hrs} hrs<br />
+            Price: ₹${b.price}, Status: ${b.status}<br />
+            <button onclick="cancelBooking(${b.booking_id})">Cancel Booking</button>
+          </p>
+          <hr />
+        `;
+        div.appendChild(bookingDiv);
+      });
+    }
+
+    async function cancelBooking(bookingId) {
+      if (confirm("Are you sure you want to cancel this booking?")) {
+        await fetch(`http://localhost:3000/api/bookings/${bookingId}`, {
+          method: "DELETE",
+        });
+        alert("Booking cancelled.");
+        window.location.reload();
+      }
+    }
+
+    function goBack() {
+      window.location.href = "customer.html";
+    }
+
+    loadBookings();
+  </script>
+</body>
+</html>

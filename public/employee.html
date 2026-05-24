@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Employee Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h2>Welcome, Employee!</h2>
+  <h3>All Bookings:</h3>
+  <div id="allBookings"></div>
+
+  <h3>Update Flight Status</h3>
+  <form onsubmit="updateStatus(event)">
+    <input type="number" id="flightId" placeholder="Flight ID" required /><br />
+    <select id="status">
+      <option value="On-Time">On-Time</option>
+      <option value="Delayed">Delayed</option>
+      <option value="Cancelled">Cancelled</option>
+    </select><br />
+    <button type="submit">Update Status</button>
+  </form>
+
+  <br />
+  <button onclick="logout()">Logout</button>
+
+  <script>
+    const role = localStorage.getItem("role");
+    if (role !== "employee") {
+      alert("Unauthorized access");
+      window.location.href = "index.html";
+    }
+
+    async function loadAllBookings() {
+      const res = await fetch("http://localhost:3000/api/all-bookings");
+      const data = await res.json();
+      const div = document.getElementById("allBookings");
+
+      if (data.length === 0) {
+        div.innerHTML = "No bookings found.";
+        return;
+      }
+
+      data.forEach(item => {
+        const entry = document.createElement("div");
+        entry.innerHTML = `
+          <p>
+            Flight ID: ${item.flight_id} <br />
+            Booking ID: ${item.booking_id} <br />
+            User: ${item.username} <br />
+            Flight: ${item.source_city} ➡ ${item.dest_city} (${item.flight_date}) <br />
+            Status: ${item.status}
+          </p>
+          <hr />
+        `;
+        div.appendChild(entry);
+      });
+    }
+
+    async function updateStatus(e) {
+      e.preventDefault();
+      const flight_id = document.getElementById("flightId").value;
+      const status = document.getElementById("status").value;
+
+      const res = await fetch("http://localhost:3000/api/update-status", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ flight_id, status }),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        alert("Flight status updated.");
+        window.location.reload();
+      } else {
+        alert("Update failed.");
+      }
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "index.html";
+    }
+
+    loadAllBookings();
+  </script>
+</body>
+</html>

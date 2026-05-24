@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Customer Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h2>Welcome, <span id="user"></span>!</h2>
+
+  <button onclick="location.href='book.html'">Book a Ticket</button><br /><br />
+  <button onclick="location.href='bookings.html'">My Bookings</button><br /><br />
+  <button onclick="logout()">Logout</button>
+
+  <script>
+    const user = localStorage.getItem("username");
+    const role = localStorage.getItem("role");
+
+    if (!user || role !== "customer") {
+      alert("Unauthorized access. Redirecting to login.");
+      window.location.href = "index.html";
+    }
+
+    document.getElementById("user").innerText = user;
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "index.html";
+    }
+  </script>
+</body>
+</html>
